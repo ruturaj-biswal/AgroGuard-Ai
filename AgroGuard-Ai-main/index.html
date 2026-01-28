@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease Early Warning System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4CAF50">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">🌾 FarmGuard</h1>
+                <div class="header-controls">
+                    <button class="language-toggle" onclick="toggleLanguage()">
+                        <span id="lang-text">हि</span>
+                    </button>
+                    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav" id="mainNav">
+        <div class="container">
+            <ul class="nav-list">
+                <li><a href="#dashboard" class="nav-link active" data-translate="nav.dashboard">Dashboard</a></li>
+                <li><a href="#upload" class="nav-link" data-translate="nav.upload">Upload Image</a></li>
+                <li><a href="#environment" class="nav-link" data-translate="nav.environment">Weather</a></li>
+                <li><a href="#visualization" class="nav-link" data-translate="nav.visualization">3D View</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="container">
+                <h2 class="section-title" data-translate="dashboard.title">Farmer Dashboard</h2>
+                
+                <!-- Crop Selection -->
+                <div class="crop-selection">
+                    <h3 data-translate="dashboard.crop_selection">Select Your Crop</h3>
+                    <div class="crop-grid">
+                        <div class="crop-card" data-crop="rice" onclick="selectCrop('rice')">
+                            <div class="crop-icon">🌾</div>
+                            <span data-translate="crops.rice">Rice</span>
+                        </div>
+                        <div class="crop-card" data-crop="wheat" onclick="selectCrop('wheat')">
+                            <div class="crop-icon">🌿</div>
+                            <span data-translate="crops.wheat">Wheat</span>
+                        </div>
+                        <div class="crop-card" data-crop="potato" onclick="selectCrop('potato')">
+                            <div class="crop-icon">🥔</div>
+                            <span data-translate="crops.potato">Potato</span>
+                        </div>
+                        <div class="crop-card" data-crop="tomato" onclick="selectCrop('tomato')">
+                            <div class="crop-icon">🍅</div>
+                            <span data-translate="crops.tomato">Tomato</span>
+                        </div>
+                        <div class="crop-card" data-crop="corn" onclick="selectCrop('corn')">
+                            <div class="crop-icon">🌽</div>
+                            <span data-translate="crops.corn">Corn</span>
+                        </div>
+                        <div class="crop-card" data-crop="cotton" onclick="selectCrop('cotton')">
+                            <div class="crop-icon">🌸</div>
+                            <span data-translate="crops.cotton">Cotton</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Field Location -->
+                <div class="location-section">
+                    <h3 data-translate="dashboard.location">Field Location</h3>
+                    <div class="location-inputs">
+                        <input type="text" id="locationText" placeholder="Enter your field location" 
+                               data-translate-placeholder="dashboard.location_placeholder">
+                        <button class="location-btn" onclick="showLocationPicker()">
+                            📍 <span data-translate="dashboard.map_select">Map Select</span>
+                        </button>
+                    </div>
+                    <div class="map-placeholder" id="mapPlaceholder" style="display: none;">
+                        <div class="map-mock">
+                            <p data-translate="dashboard.map_info">Click on the map to select your field location</p>
+                            <div class="map-grid">
+                                <div class="map-cell" onclick="selectLocation(28.6139, 77.2090, 'Delhi')"></div>
+                                <div class="map-cell" onclick="selectLocation(19.0760, 72.8777, 'Mumbai')"></div>
+                                <div class="map-cell" onclick="selectLocation(13.0827, 80.2707, 'Chennai')"></div>
+                                <div class="map-cell" onclick="selectLocation(22.5726, 88.3639, 'Kolkata')"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease Risk Indicator -->
+                <div class="risk-indicator">
+                    <h3 data-translate="dashboard.risk_status">Disease Risk Status</h3>
+                    <div class="risk-card" id="riskCard">
+                        <div class="risk-level risk-medium" id="riskLevel">
+                            <div class="risk-icon">🟡</div>
+                            <div class="risk-text">
+                                <strong data-translate="risk.medium">Medium Risk</strong>
+                                <p data-translate="risk.medium_desc">Monitor your crops closely</p>
+                            </div>
+                        </div>
+                        <div class="risk-actions">
+                            <button class="action-btn primary" onclick="showUploadSection()">
+                                📷 <span data-translate="dashboard.upload_image">Upload Image</span>
+                            </button>
+                            <button class="action-btn secondary" onclick="showRecommendations()">
+                                💡 <span data-translate="dashboard.recommendations">Get Recommendations</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Alerts -->
+                <div class="alerts-section">
+                    <h3 data-translate="dashboard.recent_alerts">Recent Alerts</h3>
+                    <div class="alert-list" id="alertList">
+                        <div class="alert-item alert-warning">
+                            <div class="alert-icon">⚠️</div>
+                            <div class="alert-content">
+                                <strong data-translate="alerts.humidity_high">High Humidity Alert</strong>
+                                <p data-translate="alerts.humidity_desc">Ideal conditions for fungal diseases. Check plants regularly.</p>
+                                <small>2 hours ago</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Image Upload Section -->
+        <section id="upload" class="section">
+            <div class="container">
+                <h2 class="section-title" data-translate="upload.title">Upload Leaf Image</h2>
+                
+                <div class="upload-container">
+                    <div class="upload-options">
+                        <button class="upload-btn" id="cameraBtn">
+                            📷 <span data-translate="upload.camera">Take Photo</span>
+                        </button>
+                        <button class="upload-btn" id="galleryBtn">
+                            🖼️ <span data-translate="upload.gallery">Choose from Gallery</span>
+                        </button>
+                        <input type="file" id="imageInput" accept="image/*" capture="environment" style="display: none;">
+                        <input type="file" id="galleryInput" accept="image/*" style="display: none;">
+                    </div>
+
+                    <div class="upload-preview" id="uploadPreview" style="display: none;">
+                        <div class="preview-container">
+                            <img id="previewImage" alt="Preview">
+                            <div class="preview-controls">
+                                <button class="btn-secondary" onclick="clearPreview()">
+                                    <span data-translate="upload.retake">Retake</span>
+                                </button>
+                                <button class="btn-primary" onclick="analyzeImage()">
+                                    <span data-translate="upload.analyze">Analyze</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quality-feedback" id="qualityFeedback" style="display: none;">
+                        <div class="quality-checks">
+                            <div class="quality-item" id="blurCheck">
+                                <span class="check-icon">⚪</span>
+                                <span data-translate="upload.blur_check">Image Clarity</span>
+                            </div>
+                            <div class="quality-item" id="brightnessCheck">
+                                <span class="check-icon">⚪</span>
+                                <span data-translate="upload.brightness_check">Brightness Level</span>
+                            </div>
+                            <div class="quality-item" id="leafCheck">
+                                <span class="check-icon">⚪</span>
+                                <span data-translate="upload.leaf_check">Leaf Visibility</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-result" id="analysisResult" style="display: none;">
+                        <h3 data-translate="upload.analysis_result">Analysis Result</h3>
+                        <div class="result-content">
+                            <div class="disease-prediction" id="diseasePrediction">
+                                <!-- Disease prediction will be inserted here -->
+                            </div>
+                            <div class="confidence-score" id="confidenceScore">
+                                <!-- Confidence score will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Environmental Data Section -->
+        <section id="environment" class="section">
+            <div class="container">
+                <h2 class="section-title" data-translate="environment.title">Environmental Conditions</h2>
+                
+                <div class="env-grid">
+                    <div class="env-card">
+                        <div class="env-icon">🌡️</div>
+                        <div class="env-content">
+                            <h3 data-translate="environment.temperature">Temperature</h3>
+                            <div class="env-value" id="temperature">28°C</div>
+                            <div class="env-status status-normal" data-translate="environment.normal">Normal</div>
+                        </div>
+                    </div>
+
+                    <div class="env-card">
+                        <div class="env-icon">💧</div>
+                        <div class="env-content">
+                            <h3 data-translate="environment.humidity">Humidity</h3>
+                            <div class="env-value" id="humidity">75%</div>
+                            <div class="env-status status-warning" data-translate="environment.high">High</div>
+                        </div>
+                    </div>
+
+                    <div class="env-card">
+                        <div class="env-icon">🌧️</div>
+                        <div class="env-content">
+                            <h3 data-translate="environment.rainfall">Rainfall</h3>
+                            <div class="env-value" id="rainfall">12mm</div>
+                            <div class="env-status status-normal" data-translate="environment.moderate">Moderate</div>
+                        </div>
+                    </div>
+
+                    <div class="env-card">
+                        <div class="env-icon">🌬️</div>
+                        <div class="env-content">
+                            <h3 data-translate="environment.wind">Wind Speed</h3>
+                            <div class="env-value" id="windSpeed">8 km/h</div>
+                            <div class="env-status status-normal" data-translate="environment.light">Light</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Input for Offline Areas -->
+                <div class="manual-input">
+                    <h3 data-translate="environment.manual_title">Manual Data Entry</h3>
+                    <p data-translate="environment.manual_desc">For areas with poor connectivity, enter data manually</p>
+                    
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label data-translate="environment.temperature">Temperature (°C)</label>
+                            <input type="number" id="manualTemp" placeholder="25">
+                        </div>
+                        <div class="input-group">
+                            <label data-translate="environment.humidity">Humidity (%)</label>
+                            <input type="number" id="manualHumidity" placeholder="70">
+                        </div>
+                        <div class="input-group">
+                            <label data-translate="environment.rainfall">Rainfall (mm)</label>
+                            <input type="number" id="manualRainfall" placeholder="10">
+                        </div>
+                        <div class="input-group">
+                            <label data-translate="environment.wind">Wind Speed (km/h)</label>
+                            <input type="number" id="manualWind" placeholder="5">
+                        </div>
+                    </div>
+                    
+                    <button class="btn-primary" onclick="updateManualData()">
+                        <span data-translate="environment.update">Update Data</span>
+                    </button>
+                </div>
+
+                <!-- Disease Risk Factors -->
+                <div class="risk-factors">
+                    <h3 data-translate="environment.risk_factors">Disease Risk Factors</h3>
+                    <div class="factors-grid">
+                        <div class="factor-item">
+                            <div class="factor-bar">
+                                <div class="factor-fill" style="width: 75%"></div>
+                            </div>
+                            <span data-translate="environment.humidity_factor">High Humidity - 75%</span>
+                        </div>
+                        <div class="factor-item">
+                            <div class="factor-bar">
+                                <div class="factor-fill" style="width: 45%"></div>
+                            </div>
+                            <span data-translate="environment.temp_factor">Temperature Stress - 45%</span>
+                        </div>
+                        <div class="factor-item">
+                            <div class="factor-bar">
+                                <div class="factor-fill" style="width: 30%"></div>
+                            </div>
+                            <span data-translate="environment.moisture_factor">Leaf Moisture - 30%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3D Visualization Section -->
+        <section id="visualization" class="section">
+            <div class="container">
+                <h2 class="section-title" data-translate="visualization.title">3D Crop Visualization</h2>
+                
+                <div class="visualization-container">
+                    <div class="viz-controls">
+                        <div class="control-group">
+                            <label data-translate="visualization.crop_type">Crop Type:</label>
+                            <select id="cropSelect" onchange="changeCropModel()">
+                                <option value="rice" data-translate="crops.rice">Rice</option>
+                                <option value="wheat" data-translate="crops.wheat">Wheat</option>
+                                <option value="potato" data-translate="crops.potato">Potato</option>
+                                <option value="tomato" data-translate="crops.tomato">Tomato</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label data-translate="visualization.disease_level">Disease Level:</label>
+                            <select id="diseaseSelect" onchange="updateDiseaseVisualization()">
+                                <option value="healthy" data-translate="visualization.healthy">Healthy</option>
+                                <option value="early" data-translate="visualization.early_stage">Early Stage</option>
+                                <option value="moderate" data-translate="visualization.moderate">Moderate</option>
+                                <option value="severe" data-translate="visualization.severe">Severe</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn-secondary" onclick="resetView()">
+                            <span data-translate="visualization.reset">Reset View</span>
+                        </button>
+                    </div>
+
+                    <div class="three-container">
+                        <canvas id="threeCanvas"></canvas>
+                        <div class="viz-info" id="vizInfo">
+                            <div class="info-item">
+                                <span data-translate="visualization.rotate">🔄 Rotate: Click & Drag</span>
+                            </div>
+                            <div class="info-item">
+                                <span data-translate="visualization.zoom">🔍 Zoom: Scroll</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Explanation Panel -->
+                    <div class="explanation-panel">
+                        <h3 data-translate="visualization.explanation">AI Analysis Explanation</h3>
+                        <div class="explanation-content">
+                            <div class="heatmap-preview" id="heatmapPreview">
+                                <div class="heatmap-placeholder">
+                                    <span data-translate="visualization.heatmap_info">Heatmap overlay will show affected areas</span>
+                                </div>
+                            </div>
+                            
+                            <div class="factors-analysis">
+                                <h4 data-translate="visualization.contributing_factors">Contributing Factors:</h4>
+                                <div class="factor-list" id="factorList">
+                                    <div class="factor-item">
+                                        <div class="factor-bar">
+                                            <div class="factor-fill" style="width: 45%"></div>
+                                        </div>
+                                        <span data-translate="visualization.factor_humidity">High humidity - 45%</span>
+                                    </div>
+                                    <div class="factor-item">
+                                        <div class="factor-bar">
+                                            <div class="factor-fill" style="width: 35%"></div>
+                                        </div>
+                                        <span data-translate="visualization.factor_color">Leaf color change - 35%</span>
+                                    </div>
+                                    <div class="factor-item">
+                                        <div class="factor-bar">
+                                            <div class="factor-fill" style="width: 20%"></div>
+                                        </div>
+                                        <span data-translate="visualization.factor_spots">Dark spots pattern - 20%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Alert Modal -->
+    <div class="modal" id="alertModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="alertTitle"></h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="alertBody">
+                <!-- Alert content will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()" data-translate="common.close">Close</button>
+                <button class="btn-primary" onclick="takeAction()" data-translate="common.take_action">Take Action</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading" id="loadingSpinner" style="display: none;">
+        <div class="spinner"></div>
+        <p data-translate="common.loading">Analyzing...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="translations.js"></script>
+    <script src="script.js"></script>
+    <script src="three-visualization.js"></script>
+</body>
+</html>
+<p>Ruturaj</p>
